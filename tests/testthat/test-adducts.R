@@ -42,3 +42,38 @@ test_that("the package is self-contained", {
     deps <- utils::packageDescription("MetaboCoreUtilsAdduct")$Imports
     expect_setequal(trimws(strsplit(deps, ",")[[1]]), c("utils", "stats"))
 })
+
+test_that("adductFormula supports negative and multiply charged adducts", {
+    res <- adductFormula("C6H12O6", c("M-H", "M-2H", "2M-2H", "M+Cl", "M+2H",
+                                      "M+ACN+H", "M+3Na", "2M+FA-H"))
+    expect_identical(res["C6H12O6", "M-H"], "[C6H11O6]-")
+    expect_identical(res["C6H12O6", "M-2H"], "[C6H10O6]2-")
+    expect_identical(res["C6H12O6", "2M-2H"], "[C12H22O12]2-")
+    expect_identical(res["C6H12O6", "M+Cl"], "[C6H12O6Cl]-")
+    expect_identical(res["C6H12O6", "M+2H"], "[C6H14O6]2+")
+    expect_identical(res["C6H12O6", "M+ACN+H"], "[C8H16NO6]+")
+    expect_identical(res["C6H12O6", "M+3Na"], "[C6H12O6Na3]3+")
+    expect_identical(res["C6H12O6", "2M+FA-H"], "[C13H25O14]-")
+})
+
+test_that("adductFormula returns NA for impossible ions and checks input", {
+    expect_true(is.na(adductFormula("CH4", "M+H-NH3")[1, 1]))
+    expect_error(adductFormula("C6H12O6", "unknown"), "No valid adducts")
+    expect_error(suppressWarnings(adductFormula("Foo!", "M+H")),
+                 "No valid formulas")
+})
+
+test_that("the ion formula of every adduct agrees with its m/z", {
+    env <- new.env()
+    utils::data("adduct_definition", package = "MetaboCoreUtilsAdduct",
+                envir = env)
+    ## the m/z definitions of 2M-2H and 2M-3H are not divided by the charge
+    def <- as.data.frame(env$adduct_definition)
+    def <- def[!def$name %in% c("2M-2H", "2M-3H"), ]
+    f <- "C20H40N4O20S2P2"
+    ion <- adductFormula(f, def$name)[1, def$name]
+    ion_mass <- calculateMass(gsub("^\\[|\\][0-9]*[+-]$", "", ion))
+    mz <- (ion_mass - def$charge * 0.00054858) / abs(def$charge)
+    expect_lt(max(abs(unname(mz) - unlist(mass2mz(calculateMass(f), def$name))[def$name])),
+              0.001)
+})

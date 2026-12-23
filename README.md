@@ -32,6 +32,8 @@ The package is self-contained: it only uses packages that ship with R, so neithe
   - M+H-2H2O
   - M+ACN+H
   - M+ACN+Na
+  - M+ACN+NH4
+  - M+ACN+K
   - 2M+ACN+H
   - M+FA+H
   - M+IsoProp+H
@@ -95,6 +97,7 @@ The package is self-contained: it only uses packages that ship with R, so neithe
   - M+Hac-H
   - 2M+Hac-H
   - M-H+HCOONa
+  - M-H+HCOOK
   - M+Br
   - M+TFA-H
 - #### Double charge (-2)
@@ -110,125 +113,173 @@ The package is self-contained: it only uses packages that ship with R, so neithe
 
 
 
-### mass2mz_df(): this function calculates theoretical adduct m/z and return the result in the long format. 
-- This means you have to provide pairs of mass and adduct at the same time. There is no combination calculation here. It works best for data frames
-
-mass is the column name with all monoisotopic mass values.
-Adduct is the column name with all adduct types
+### mass2mz_df(): calculate adduct m/z in the long format
+Masses and adducts are used as pairs (no combinations are calculated), which works best for data frames. The result has the columns `mass`, `adduct` and `mz`. Unknown adducts give `NA`.
 
 ```r
-
-r$> masses <- c(131.0946, 125.0147)
-    adducts <- c("M+Na", "M+H")
-    mass2mz_df(masses, adducts)
-      mass adduct adduct_mass
-1 131.0946   M+Na    154.0838
-2 125.0147    M+H    126.0220
-
+masses <- c(131.0946, 125.0147)
+adducts <- c("M+Na", "M+H")
+mass2mz_df(masses, adducts)
 ```
 
-### mass2mz(): this function calculates theoretical adduct m/z and return the result in the wide format. 
-- Thus, if each mass is provided, all theoretical adduct m/z for different adduct types will be produced. This means you can do combination calculations here. It works best for individual data.
 ```
-r$> masses <- c(131.0946, 125.0147)
-    adducts <- c("M+Na", "M+H", "M+2H", "M+H-H2O")
-    mass2mz(x=masses, adduct=adducts, custom_adduct = NULL)
-      mass     M+2H      M+H     M+Na  M+H-H2O
-1 131.0946 66.55458 132.1019 154.0838 114.0913
-2 125.0147 63.51463 126.0220 148.0039 108.0114
+      mass adduct       mz
+1 131.0946   M+Na 154.0838
+2 125.0147    M+H 126.0220
 ```
 
-- Advanced: you can provide your own custom adduct in the following format and pass it to the custom_adduct parameter
-```
-r$> adduct_definition
-             name mass_multi    mass_add formula_add formula_sub charge positive
-1            M+3H  0.3333333    1.007276          H3          C0      3     TRUE
-2         M+2H+Na  0.3333333    8.334591        H2Na          C0      3     TRUE
-3         M+H+Na2  0.3333333   15.661905        HNa2          C0      3     TRUE
-4           M+Na3  0.3333333   22.989220         Na3          C0      3     TRUE
-5            M+2H  0.5000000    1.007276          H2          C0      2     TRUE
-6         M+H+NH4  0.5000000    9.520553         NH5          C0      2     TRUE
-7           M+H+K  0.5000000   19.985218          HK          C0      2     TRUE
-8          M+H+Na  0.5000000   11.998248         HNa          C0      2     TRUE
-9      M+C2H3N+2H  0.5000000   21.520551       C2H5N          C0      2     TRUE
-10          M+2Na  0.5000000   22.989220         Na2          C0      2     TRUE
-11    M+C4H6N2+2H  0.5000000   42.033826      C4H8N2          C0      2     TRUE
-12    M+C6H9N3+2H  0.5000000   62.547101     C6H11N3          C0      2     TRUE
-13            M+H  1.0000000    1.007276           H          C0      1     TRUE
+### mass2mz(): calculate adduct m/z in the wide format
+Every mass is combined with every adduct, giving one column per adduct. Columns follow the order of `adduct_definition`, not the order in which the adducts were requested, and unknown adducts are ignored.
+
+```r
+masses <- c(131.0946, 125.0147)
+adducts <- c("M+Na", "M+H", "M+2H", "M+H-H2O")
+mass2mz(masses, adducts)
 ```
 
-
-### mz2mass(): this function calculates monoisotopic mass using m/z and adduct type
 ```
-r$> mz <- c(132.1019, 126.0220)
-    adducts <- c("M+H")
-    mz2mass(mz, adducts)
-          M+H
-[1,] 131.0946
-[2,] 125.0147
+      mass  M+H-H2O      M+H     M+Na     M+2H
+1 131.0946 114.0913 132.1019 154.0838 66.55458
+2 125.0147 108.0114 126.0220 148.0039 63.51463
 ```
 
-### calculateMass(): this function calculates monoisotopic mass using chemical formula
+### mz2mass(): calculate monoisotopic mass from m/z in the wide format
+```r
+mz <- c(132.1019, 126.0220)
+mz2mass(mz, c("M+H", "M+Na"))
 ```
-r$> formula_exp = c("C6H13NO2", "C2H7NO3S")
-    calculateMass(formula_exp)
+
+```
+          M+H     M+Na
+[1,] 131.0946 109.1127
+[2,] 125.0147 103.0328
+```
+
+### mz2mass_df(): calculate monoisotopic mass from m/z in the long format
+Every m/z is combined with every adduct, giving one row per combination.
+
+```r
+mz <- c(132.1019, 126.0220)
+mz2mass_df(mz, c("M+H", "M+Na"))
+```
+
+```
+        mz adduct adduct_mass
+1 132.1019    M+H    131.0946
+2 126.0220    M+H    125.0147
+3 132.1019   M+Na    109.1127
+4 126.0220   M+Na    103.0328
+```
+
+### calculateMass(): calculate monoisotopic mass from a chemical formula
+```r
+formulas <- c("C6H13NO2", "C2H7NO3S")
+calculateMass(formulas)
+```
+
+```
 C6H13NO2 C2H7NO3S 
-131.0946 125.0147 
+131.0946 125.0147
 ```
 
-### formula2mz(): this function calcualtes m/z using chemical formula and adduct type
-```
-r$> formula_exp = c("C6H13NO2", "C2H7NO3S")
-    adducts <- c("M+H")
-    formula2mz(formula_exp, adducts)
-             mass      M+H
-C6H13NO2 131.0946 132.1019
-C2H7NO3S 125.0147 126.0219
+### formula2mz(): calculate m/z from a chemical formula and adduct type
+```r
+formulas <- c("C6H13NO2", "C2H7NO3S")
+formula2mz(formulas, c("M+H", "M-H"))
 ```
 
-### adductFormula(): this function gets the adduct chemical formula for a given adduct type and neutral chemical formula. This may help distinguish those neutral monoisotopic masses from those "adduct monoisotopic mass" (M+ vs. M+H)
 ```
-r$> formula_exp = c("C6H13NO2", "C2H7NO3S")
-    adducts <- c("M+H")
-    adductFormula(formula_exp, adducts)
-         1            
-C6H13NO2 "[C6H14NO2]+"
-C2H7NO3S "[C2H8NO3S]+"
+             mass      M+H      M-H
+C6H13NO2 131.0946 132.1019 130.0874
+C2H7NO3S 125.0147 126.0219 124.0074
 ```
 
-### adductForm: determine the adduct forms given the provided monoisotopic masses and m/z. This is useful because some algorithms or papers have metabolite outputs with just m/z but it is time-consuming to map out their adduct forms manually.
+### adductFormula(): get the chemical formula of an adduct
+Returns a matrix with one row per formula and one column per adduct, named after the adduct. Positive, negative, multiply charged and multimer adducts are supported. `NA` is returned if an ion cannot be formed, such as the loss of NH3 from a molecule without nitrogen. This helps to distinguish neutral monoisotopic masses from "adduct monoisotopic masses" (M+ vs. M+H).
+
+```r
+formulas <- c("C6H13NO2", "C2H7NO3S")
+adductFormula(formulas, c("M+H", "M+ACN+H", "M-H", "M-2H"))
 ```
-r$> tail(metabolite_data_kegg)
-# A tibble: 6 × 7
-  Metabolite    Monoisotopic_mass    mz  time HMDBID      KEGGID Name                                          
-  <chr>                     <dbl> <dbl> <dbl> <chr>       <chr>  <chr>                                         
-1 metoprolol                 267.  268.  6.25 HMDB0001932 C07202 Metoprolol                                    
-2 metronidazole              171.  172.  2.71 HMDB0015052 C07203 Metronidazole                                 
-3 quinine                    324.  325.  6.44 HMDB0014611 C06526 Quinine; (-)-Quinine                          
-4 warfarin                   308.  309.  1.82 HMDB0001935 C01541 Warfarin                                      
-5 C34:1 DAG*                 595.  618.  1.69 HMDB0007102 C13861 1-Hexadecanoyl-2-(9Z-octadecenoyl)-sn-glycerol
-6 C34:1 DAG                  595.  613.  1.69 HMDB0007102 C13861 1-Hexadecanoyl-2-(9Z-octadecenoyl)-sn-glycerol
-
-
-# apply the adductForm function to the metabolite data with kegg information
-metabolite_data_kegg_adduct = adductForm(metabolite_data_kegg$Monoisotopic_mass, metabolite_data_kegg$mz, ion_mode="positive", mass_accuracy=10)
-
-# inner join metabolite_data_kegg and metabolite_data_kegg_adduct using `Monoisotopic Mass` == mass and `precursor_mz_query_spectrum` == mz
-metabolite_data_kegg_2 = inner_join(metabolite_data_kegg, metabolite_data_kegg_adduct, by = c("Monoisotopic_mass" = "mass", "mz" = "mz"), relationship = "many-to-many")
-
-r$> tail(metabolite_data_kegg_2)
-# A tibble: 6 × 16
-  Metabolite    Monoisotopic_mass    mz  time HMDBID      KEGGID Name                                           adduct mass_multi mass_add formula_add formula_sub charge positive mz_calculation ppm_error
-  <chr>                     <dbl> <dbl> <dbl> <chr>       <chr>  <chr>                                          <chr>       <dbl>    <dbl> <chr>       <chr>        <dbl> <lgl>             <dbl>     <dbl>
-1 metoprolol                 267.  268.  6.25 HMDB0001932 C07202 Metoprolol                                     M+H             1     1.01 H           C0               1 TRUE               268.      2.52
-2 metronidazole              171.  172.  2.71 HMDB0015052 C07203 Metronidazole                                  M+H             1     1.01 H           C0               1 TRUE               172.      1.02
-3 quinine                    324.  325.  6.44 HMDB0014611 C06526 Quinine; (-)-Quinine                           M+H             1     1.01 H           C0               1 TRUE               325.      2.08
-4 warfarin                   308.  309.  1.82 HMDB0001935 C01541 Warfarin                                       M+H             1     1.01 H           C0               1 TRUE               309.      2.83
-5 C34:1 DAG*                 595.  618.  1.69 HMDB0007102 C13861 1-Hexadecanoyl-2-(9Z-octadecenoyl)-sn-glycerol M+Na            1    23.0  Na          C0               1 TRUE               618.      2.40
-6 C34:1 DAG                  595.  613.  1.69 HMDB0007102 C13861 1-Hexadecanoyl-2-(9Z-octadecenoyl)-sn-glycerol M+NH4           1    18.0  NH4         C0               1 TRUE               613.      2.01
-
 
 ```
+         M+H           M+ACN+H         M-2H           M-H          
+C6H13NO2 "[C6H14NO2]+" "[C8H17N2O2]+"  "[C6H11NO2]2-" "[C6H12NO2]-"
+C2H7NO3S "[C2H8NO3S]+" "[C4H11N2O3S]+" "[C2H5NO3S]2-" "[C2H6NO3S]-"
+```
+
+### adductForm(): find the adducts that explain a monoisotopic mass and m/z
+This is useful when a result table reports only the m/z of a metabolite and not its adduct. `ion_mode` is `"positive"` or `"negative"`, and `mass_accuracy` is the tolerance in ppm. Pairs without a matching adduct are not returned.
+
+```r
+metabolites <- data.frame(
+    name = c("Leucine", "Taurine"),
+    mass = c(131.0946, 125.0147),
+    mz = c(154.0838, 126.0220)
+)
+res <- adductForm(metabolites$mass, metabolites$mz, ion_mode = "positive", mass_accuracy = 10)
+
+# add the result to the original table
+merge(metabolites, res[, c("mass", "mz", "adduct", "ppm_error")], by = c("mass", "mz"))
+```
+
+```
+      mass       mz    name adduct ppm_error
+1 125.0147 126.0220 Taurine    M+H 0.1904429
+2 131.0946 154.0838 Leucine   M+Na 0.1297995
+```
+
+### Working with chemical formulas
+```r
+standardizeFormula("O6C6H12")
+countElements("C6H12O6")
+pasteElements(c(C = 6, H = 12, O = 6))
+addElements("C6H12O6", "Na")
+subtractElements("C6H12O6", "H2O")
+multiplyElements("H2O", 3)
+containsElements("C6H12O6", "H2O")
+```
+
+```
+  O6C6H12 
+"C6H12O6" 
+$C6H12O6
+ C  H  O 
+ 6 12  6 
+
+[1] "C6H12O6"
+[1] "C6H12O6Na"
+[1] "C6H10O5"
+[1] "H6O3"
+[1] TRUE
+```
+
+### Adduct definitions
+All adducts are stored in the `adduct_definition` table:
+
+```r
+data(adduct_definition)
+head(as.data.frame(adduct_definition))
+```
+
+```
+            name mass_multi   mass_add formula_add formula_sub charge positive
+1 M+H-Hexose-H2O          1 -161.04555           H     C6H10O5      1     TRUE
+2      M+H-CH2O2          1  -44.99820           H       CH2O2      1     TRUE
+3        M+H-CO2          1  -42.98255           H         CO2      1     TRUE
+4       M+H-2H2O          1  -35.01385           H        H4O2      1     TRUE
+5      M+H-CH3OH          1  -31.01894           H       CH3OH      1     TRUE
+6         M+H-CO          1  -26.98764           H          CO      1     TRUE
+```
+
+## Previous version
+
+Version 1.12.0, from before the package became self-contained, is kept in the [`archive/v1.12.0`](https://github.com/jamesjiadazhan/MetaboCoreUtilsAdduct/tree/archive/v1.12.0) branch. It needs `dplyr` and `tidyr` to be installed and loaded, and its `Imports` (`MsCoreUtils`, `BiocParallel`) to be installed:
+
+```r
+devtools::install_github("jamesjiadazhan/MetaboCoreUtilsAdduct", ref = "archive/v1.12.0")
+```
+
 References:
 - https://fiehnlab.ucdavis.edu/staff/kind/metabolomics/ms-adduct-calculator/
 - https://github.com/rformassspectrometry/MetaboCoreUtils

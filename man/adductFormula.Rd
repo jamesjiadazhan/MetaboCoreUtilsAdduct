@@ -18,7 +18,8 @@ formulas should be calculated.}
 to the Hill notation system before calculating their mass.}
 }
 \value{
-\code{character} matrix with \emph{formula} rows and \emph{adducts} columns
+\code{character} matrix with \emph{formula} rows and \emph{adducts} columns (named
+after the adducts, in the order of \code{adduct_definition})
 containing all ion formulas. In case an ion can't be generated (eg.
 [M-NH3+H]+ in a molecule that doesn't have nitrogen), a NA is returned
 instead.
@@ -33,6 +34,9 @@ of provided chemical formulas.
 adductFormula("C6H12O6", c("M+H", "M+Na", "M+K"))
 
 # > "[C6H13O6]+" "[C6H12O6Na]+" "[C6H12O6K]+"
+
+# Negative and multiply charged adducts
+adductFormula("C6H12O6", c("M-H", "M-2H", "2M+FA-H"))
 
 }
 \author{

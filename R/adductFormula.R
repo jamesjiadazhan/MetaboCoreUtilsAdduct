@@ -15,7 +15,8 @@
 #' @param standardize `logical(1)` whether to standardize the molecular formulas
 #'   to the Hill notation system before calculating their mass.
 #'
-#' @return `character` matrix with *formula* rows and *adducts* columns
+#' @return `character` matrix with *formula* rows and *adducts* columns (named
+#'   after the adducts, in the order of `adduct_definition`)
 #'   containing all ion formulas. In case an ion can't be generated (eg.
 #'   \[M-NH3+H\]+ in a molecule that doesn't have nitrogen), a NA is returned
 #'   instead.
@@ -29,51 +30,44 @@
 #'
 #' # > "[C6H13O6]+" "[C6H12O6Na]+" "[C6H12O6K]+"
 #'
+#' # Negative and multiply charged adducts
+#' adductFormula("C6H12O6", c("M-H", "M-2H", "2M+FA-H"))
+#'
 #' @export
 adductFormula <- function(formulas, adduct = "M+H", standardize = TRUE) {
     adduct <- .select_adducts(adduct)
+    if (nrow(adduct) == 0) stop("No valid adducts")
 
     if (standardize) {
-        formulas <- lapply(formulas, standardizeFormula)
-        if (all(formulas == "")) stop("No valid formulas")
-        formulas <- formulas[!is.na(formulas)]
+        formulas <- unlist(lapply(formulas, standardizeFormula))
+        formulas <- formulas[!is.na(formulas) & formulas != ""]
+        if (length(formulas) == 0) stop("No valid formulas")
     }
-    ionMatrix <- lapply(formulas, function(formula, adduct) {
-        formulaAdduct <- apply(adduct, 1, function(x) {
-            current_f <- formula
 
-            multiplicity <- round(as.numeric(x["mass_multi"]) *
-                                      as.numeric(x["charge"]))
-            if (multiplicity != 1) {
-                current_f <- multiplyElements(current_f, multiplicity)
-            }
-            if (x[["formula_add"]] != "C0"){
-                current_f <- addElements(current_f, x[["formula_add"]])
-            }
-            if (x[["formula_sub"]] != "C0"){
-                current_f <- subtractElements(current_f,  x[["formula_sub"]])
-            }
-            if (is.na(current_f)) return(NA)
+    # number of molecules in the ion, e.g. 2 for "2M+H" and 1 for "M+H"
+    n_mol <- sub("^([0-9]*)M.*$", "\\1", adduct$name)
+    n_mol <- as.integer(ifelse(n_mol == "", "1", n_mol))
 
-            #Create a [FORMULA] CHARGE (+/-) format output
-            sign <- ifelse(x[["positive"]] == "TRUE", "+", "-")
-            charge <- x[["charge"]]
-            current_f <- paste0(
-                "[", current_f, "]",
-                ifelse(abs(as.numeric(charge)) == 1,
-                       sign,
-                       ifelse(as.numeric(charge) > 0,
-                              paste0(charge, sign),
-                              c(strsplit(charge, "-")[[1]][2], sign))
-                )
-            )
-            return(current_f)
-        })
-        names(formulaAdduct) <- adduct$name
-        return(formulaAdduct)
-    }, adduct = adduct)
-    ionMatrix <- do.call(rbind, ionMatrix)
-    rownames(ionMatrix) <- formulas
-    colnames(ionMatrix) <- rownames(adduct)
-    return(ionMatrix)
+    # charge suffix, e.g. "+", "2+", "-" or "3-"
+    charge <- abs(adduct$charge)
+    suffix <- paste0(ifelse(charge == 1, "", charge),
+                     ifelse(adduct$positive, "+", "-"))
+
+    ion_formula <- function(formula, i) {
+        if (n_mol[i] != 1)
+            formula <- multiplyElements(formula, n_mol[i])
+        if (adduct$formula_add[i] != "C0")
+            formula <- addElements(formula, adduct$formula_add[i])
+        if (adduct$formula_sub[i] != "C0")
+            formula <- subtractElements(formula, adduct$formula_sub[i])
+        if (is.na(formula)) return(NA_character_)
+        paste0("[", formula, "]", suffix[i])
+    }
+
+    res <- matrix(NA_character_, nrow = length(formulas), ncol = nrow(adduct),
+                  dimnames = list(unname(formulas), adduct$name))
+    for (r in seq_along(formulas))
+        for (i in seq_len(nrow(adduct)))
+            res[r, i] <- ion_formula(formulas[[r]], i)
+    res
 }

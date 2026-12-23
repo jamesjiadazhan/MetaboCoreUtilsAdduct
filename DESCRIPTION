@@ -1,6 +1,6 @@
 Package: MetaboCoreUtilsAdduct
 Title: Core Utils for Metabolomics Data
-Version: 1.12.1
+Version: 1.13.0
 Description: MetaboCoreUtilsAdduct includes simplified and improved functions to calculate between ion
     (adduct) and compound mass-to-charge ratios and masses or functions to work with chemical formulas (adapted from MetaboCoreUtils, https://github.com/rformassspectrometry/MetaboCoreUtils).
 Authors@R:

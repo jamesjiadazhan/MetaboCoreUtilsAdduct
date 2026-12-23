@@ -41,6 +41,21 @@ adductFormula("C6H13NO2", "M-H")
 | Chemical formulas | Ion formulas | [`adductFormula()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/adductFormula.md) |
 | Chemical formulas | Monoisotopic masses | [`calculateMass()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/calculateMass.md) |
 
+## Citation
+
+If you use MetaboCoreUtilsAdduct, please cite both papers:
+
+1.  Zhan J, Weinberg J, Crandall WJ, et al. MSMICA: computational
+    metabolite identification in untargeted metabolomics by integrating
+    MS, retention time, and biological evidence. *bioRxiv* 2026
+    (preprint). <https://doi.org/10.64898/2026.08.15.744986>
+2.  Rainer J, Vicini A, Salzer L, et al. A Modular and Expandable
+    Ecosystem for Metabolomics Data Annotation in R. *Metabolites* 2022,
+    12, 173. <https://doi.org/10.3390/metabo12020173>
+
+Run `citation("MetaboCoreUtilsAdduct")` in R for the full references and
+BibTeX entries.
+
 ## Learn more
 
 - [Get

@@ -1,0 +1,129 @@
+# MetaboCoreUtilsAdduct
+
+Convert between monoisotopic masses, chemical formulas and adduct m/z
+values for metabolomics data in R. The package covers 75 positive and
+negative adducts and only needs packages that ship with R.
+
+## Installation
+
+``` r
+
+install.packages("devtools") # if not installed already
+devtools::install_github("jamesjiadazhan/MetaboCoreUtilsAdduct")
+```
+
+## Quick example
+
+``` r
+
+library(MetaboCoreUtilsAdduct)
+
+# m/z of leucine as two adducts
+mass2mz(131.0946, c("M+H", "M+Na"))
+
+# which adduct explains this m/z?
+adductForm(mass = 131.0946, mz = 154.0838, ion_mode = "positive")
+
+# chemical formula of an adduct
+adductFormula("C6H13NO2", "M-H")
+```
+
+## Which function do I need?
+
+| I have | I want | Function |
+|----|----|----|
+| Masses | m/z for every adduct (wide table) | [`mass2mz()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/mass2mz.md) |
+| Pairs of mass and adduct | m/z for each pair (long table) | [`mass2mz_df()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/mass2mz_df.md) |
+| Chemical formulas | m/z for every adduct | [`formula2mz()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/formula2mz.md) |
+| m/z values | Masses (wide table) | [`mz2mass()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/mz2mass.md) |
+| m/z values | Masses (long table) | [`mz2mass_df()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/mz2mass_df.md) |
+| Mass and m/z | The matching adducts | [`adductForm()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/adductForm.md) |
+| Chemical formulas | Ion formulas | [`adductFormula()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/adductFormula.md) |
+| Chemical formulas | Monoisotopic masses | [`calculateMass()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/calculateMass.md) |
+
+## Learn more
+
+- [Get
+  started](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/articles/MetaboCoreUtilsAdduct.md):
+  a walk through the main functions
+- [Supported
+  adducts](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/articles/adducts.md):
+  names, formulas and masses of all adducts
+- [Reference](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/index.md):
+  help pages of all functions
+
+The chemical formula functions are adapted from
+[MetaboCoreUtils](https://github.com/rformassspectrometry/MetaboCoreUtils).
+
+# Package index
+
+## Mass to m/z
+
+Calculate the m/z of adducts.
+
+- [`mass2mz()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/mass2mz.md)
+  : Calculate mass-to-charge ratios from monoisotopic masses (wide
+  format)
+- [`mass2mz_df()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/mass2mz_df.md)
+  : Calculate mass-to-charge ratios for pairs of mass and adduct
+- [`formula2mz()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/formula2mz.md)
+  : Calculate mass-to-charge ratios from chemical formulas
+
+## m/z to mass
+
+Calculate monoisotopic masses from m/z values.
+
+- [`mz2mass()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/mz2mass.md)
+  : Calculate monoisotopic masses from mass-to-charge ratios (wide
+  format)
+- [`mz2mass_df()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/mz2mass_df.md)
+  : Calculate monoisotopic masses from mass-to-charge ratios (long
+  format)
+
+## Adduct annotation
+
+Find matching adducts and get their chemical formulas.
+
+- [`adductForm()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/adductForm.md)
+  : Determine the adduct forms
+- [`adductFormula()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/adductFormula.md)
+  : Calculate a table of adduct (ionic) formulas
+
+## Chemical formulas
+
+Parse, compare and combine chemical formulas.
+
+- [`calculateMass()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/calculateMass.md)
+  : Calculate exact mass
+- [`standardizeFormula()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/standardizeFormula.md)
+  : Standardize a chemical formula
+- [`countElements()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/countElements.md)
+  : Count elements in a chemical formula
+- [`pasteElements()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/pasteElements.md)
+  : Create chemical formula from a named vector
+- [`addElements()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/addElements.md)
+  : Combine chemical formulae
+- [`subtractElements()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/subtractElements.md)
+  : subtract two chemical formula
+- [`multiplyElements()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/multiplyElements.md)
+  : Multiply chemical formulas by a scalar
+- [`containsElements()`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/containsElements.md)
+  : Check if one formula is contained in another
+
+## Data
+
+Definitions used by the functions.
+
+- [`adduct_definition`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/adduct_definition.md)
+  : Adduct definitions
+- [`isotope_definition`](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/reference/isotope_definition.md)
+  : Isotope definitions
+
+# Articles
+
+### Guides
+
+- [Get started with
+  MetaboCoreUtilsAdduct](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/articles/MetaboCoreUtilsAdduct.md):
+- [Supported
+  adducts](https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/articles/adducts.md):

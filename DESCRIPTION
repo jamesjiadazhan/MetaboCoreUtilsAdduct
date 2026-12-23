@@ -1,6 +1,6 @@
 Package: MetaboCoreUtilsAdduct
 Title: Core Utils for Metabolomics Data
-Version: 1.12.0
+Version: 1.12.1
 Description: MetaboCoreUtilsAdduct includes simplified and improved functions to calculate between ion
     (adduct) and compound mass-to-charge ratios and masses or functions to work with chemical formulas (adapted from MetaboCoreUtils, https://github.com/rformassspectrometry/MetaboCoreUtils).
 Authors@R:
@@ -12,20 +12,14 @@ Depends:
     R (>= 4.0)
 Imports:
     utils,
-    MsCoreUtils,
-    BiocParallel,
-    methods,
     stats
 Suggests:
-    BiocStyle,
-    testthat,
-    knitr,
-    rmarkdown,
-    robustbase
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
 License: Artistic-2.0
+Encoding: UTF-8
 LazyData: no
-VignetteBuilder: knitr
-URL: https://github.com/jamesjiadazhan/MetaboCoreUtils_adduct/blob/main/DESCRIPTION
+URL: https://github.com/jamesjiadazhan/MetaboCoreUtilsAdduct
 biocViews: Infrastructure, Metabolomics, MassSpectrometry
 Roxygen: list(markdown=TRUE)
-RoxygenNote: 7.3.1
+RoxygenNote: 7.3.2

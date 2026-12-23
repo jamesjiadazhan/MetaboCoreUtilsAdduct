@@ -16,6 +16,8 @@ install.packages("devtools") #If you don't have "devtools" installed already
 devtools::install_github("jamesjiadazhan/MetaboCoreUtilsAdduct") # Install the package from GitHub
 ```
 
+The package is self-contained: it only uses packages that ship with R, so neither `MetaboCoreUtils` nor any other CRAN/Bioconductor package has to be installed or loaded.
+
 
 
 ## Currently supported adduct types:

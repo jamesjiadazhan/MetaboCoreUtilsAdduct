@@ -13,9 +13,7 @@
 mass2mz <- function(x, adduct = "M+H") {
 
     #  use the adduct definition in the package
-    data(adduct_definition)
-    adduct_definition = adduct_definition %>% 
-        filter(name %in% adduct)
+    adduct_definition <- .select_adducts(adduct)
 
     # calculate the adduct mass in a wide format
     res <- outer(x, adduct_definition$mass_multi) +
@@ -28,9 +26,6 @@ mass2mz <- function(x, adduct = "M+H") {
     res = cbind(mass = x, res) 
 
     res = as.data.frame(res) 
-
-    res = res %>%
-        select(mass, everything())
 
     # return the result
     return(res)

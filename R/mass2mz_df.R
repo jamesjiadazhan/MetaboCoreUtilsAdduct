@@ -12,18 +12,17 @@
 
 
 mass2mz_df <- function(mass, adduct = "M+H") {
-    data(adduct_definition)
-
     # create a dataframe with the mass and adduct columns
-    mass_adduct = data.frame(mass=mass, adduct=adduct)
+    res <- data.frame(mass = mass, adduct = adduct)
+    rownames(res) <- NULL
+    res$adduct <- as.character(res$adduct)
 
-    # left join the mass_adduct dataframe with the adduct_definition dataframe
-    mass_adduct_adduct_definition = left_join(mass_adduct, adduct_definition, by = c("adduct" = "name"))
-    
-    mass_adduct_adduct_definition$mz = (mass_adduct_adduct_definition$mass * mass_adduct_adduct_definition$mass_multi) + mass_adduct_adduct_definition$mass_add
+    # look up the definition of each adduct (NA for unknown adducts)
+    adduct_definition <- .adduct_definition()
+    idx <- match(res$adduct, adduct_definition$name)
 
-    # select only the mass, adduct, and adduct_mass columns
-    mass_adduct_adduct_definition = mass_adduct_adduct_definition[, c("mass", "adduct", "mz")]
+    res$mz <- res$mass * adduct_definition$mass_multi[idx] +
+        adduct_definition$mass_add[idx]
 
-    return(mass_adduct_adduct_definition)
+    return(res)
 }

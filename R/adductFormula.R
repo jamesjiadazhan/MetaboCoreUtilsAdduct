@@ -8,9 +8,9 @@
 #' @param formulas `character` with molecular formulas for which adduct
 #'     formulas should be calculated.
 #'
-#' @param adduct `character` or `data.frame` of valid adduct. to be used.
-#'   Custom adduct definitions can be provided via a `data.frame` but its format
-#'   must follow [adducts()]
+#' @param adduct `character` with the name(s) of the adduct(s) to use, e.g.
+#'   `"M+H"` or `c("M+H", "M+Na")`. See the `adduct_definition` data set
+#'   (`data(adduct_definition)`) for all available adducts.
 #'
 #' @param standardize `logical(1)` whether to standardize the molecular formulas
 #'   to the Hill notation system before calculating their mass.
@@ -20,29 +20,18 @@
 #'   \[M-NH3+H\]+ in a molecule that doesn't have nitrogen), a NA is returned
 #'   instead.
 #'
-#' @seealso [adductNames()] for a list of all available predefined adducts and
-#'   [adducts()] for the adduct `data.frame` definition style.
-#'
 #' @author Roger Gine
 #'
 #' @examples
 #'
-#' # Calculate the ion formulas of glucose with adducts [M+H]+, [M+Na]+ and [M+K]+
-#' adductFormula("C6H12O6", c("[M+H]+", "[M+Na]+", "[M+K]+"))
+#' # Calculate the ion formulas of glucose with adducts M+H, M+Na and M+K
+#' adductFormula("C6H12O6", c("M+H", "M+Na", "M+K"))
 #'
 #' # > "[C6H13O6]+" "[C6H12O6Na]+" "[C6H12O6K]+"
 #'
-#' # Use a custom set of adduct definitions (For instance, a iron (Fe2+) adduct)
-#' custom_ads <- data.frame(name = "[M+Fe]2+", mass_multi = 0.5, charge = 2,
-#'                          formula_add = "Fe", formula_sub = "C0",
-#'                          positive = "TRUE")
-#' adductFormula("C6H12O6", custom_ads)
-#'
 #' @export
 adductFormula <- function(formulas, adduct = "M+H", standardize = TRUE) {
-    data(adduct_definition)
-    
-    adduct = adduct_definition %>% filter(name %in% adduct)
+    adduct <- .select_adducts(adduct)
 
     if (standardize) {
         formulas <- lapply(formulas, standardizeFormula)

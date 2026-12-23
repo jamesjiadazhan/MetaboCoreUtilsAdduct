@@ -11,36 +11,55 @@
 #' @return A data frame with the mass, mz, adduct, and ppm error.
 #' @export
 adductForm = function(mass, mz, ion_mode="positive", mass_accuracy=10){
-    data(adduct_definition)
+    adduct_definition <- .adduct_definition()
 
-    # if ion_mode is positive, filter the adduct_definition dataframe to only include positive adducts (positive == TRUE). Otherwise, filter the adduct_definition dataframe to only include negative adducts (positive == FALSE)
+    # keep only the adducts of the requested ion mode
     if (ion_mode == "positive"){
-        adduct_definition = adduct_definition[adduct_definition$positive == TRUE,]
+        adduct_definition <- adduct_definition[adduct_definition$positive == TRUE,]
     } else {
-        adduct_definition = adduct_definition[adduct_definition$positive == FALSE,]
+        adduct_definition <- adduct_definition[adduct_definition$positive == FALSE,]
+    }
+    # results are sorted by adduct name
+    adduct_definition <- adduct_definition[order(adduct_definition$name),]
+
+    # unique (mass, mz) pairs sorted by mass and mz. Exact comparison of
+    # neighbours is used as unique() on a data frame compares only 15 digits
+    mass_mz <- data.frame(mass = mass, mz = mz)
+    mass_mz <- mass_mz[order(mass_mz$mass, mass_mz$mz),]
+    n <- nrow(mass_mz)
+    if (n > 1) {
+        same <- function(x) {
+            a <- x[-1]
+            b <- x[-n]
+            (is.na(a) & is.na(b)) | (!is.na(a) & !is.na(b) & a == b)
+        }
+        mass_mz <- mass_mz[c(TRUE, !(same(mass_mz$mass) & same(mass_mz$mz))),]
+        n <- nrow(mass_mz)
     }
 
-    # create a data frame with the mass and mz columns
-    mass_mz = data.frame(mass = mass, mz = mz)
+    # combine each (mass, mz) pair with each adduct
+    i <- rep(seq_len(n), each = nrow(adduct_definition))
+    j <- rep(seq_len(nrow(adduct_definition)), times = n)
+    res <- data.frame(
+        mass = mass_mz$mass[i],
+        mz = mass_mz$mz[i],
+        adduct = adduct_definition$name[j],
+        adduct_definition[j, names(adduct_definition) != "name"],
+        row.names = NULL
+    )
 
-    # pull a comprehensive list of adducts from adduct_definition
-    adduct = adduct_definition$name
-
-    # Cross join adducts with mass_mz to form a adduct list for each unique record
-    mass_mz_adduct <- tidyr::crossing(mass_mz, adduct)
-
-    # left join the mass_adduct dataframe with the adduct_definition dataframe
-    mass_mz_adduct_2 = left_join(mass_mz_adduct, adduct_definition, by = c("adduct" = "name"))
-    
     # calculate the mz value using each row's mass and adduct definition
-    mass_mz_adduct_2$mz_calculation = (mass_mz_adduct_2$mass * mass_mz_adduct_2$mass_multi) + mass_mz_adduct_2$mass_add
+    res$mz_calculation <- (res$mass * res$mass_multi) + res$mass_add
 
     # calculate the ppm error between the calculated mz and the provided mz
-    mass_mz_adduct_2$ppm_error = abs(((mass_mz_adduct_2$mz_calculation - mass_mz_adduct_2$mz) / mass_mz_adduct_2$mz) * 1e6)
+    res$ppm_error <- abs(((res$mz_calculation - res$mz) / res$mz) * 1e6)
 
-    # filter only the rows where the ppm error is less than the mass_accuracy (ppm, default is 10)
-    mass_mz_adduct_3 = mass_mz_adduct_2[mass_mz_adduct_2$ppm_error <= mass_accuracy,]
+    # keep only the rows where the ppm error is within the mass_accuracy (ppm, default is 10)
+    res <- res[res$ppm_error <= mass_accuracy,]
+    rownames(res) <- NULL
 
-    # return the mass_mz_adduct_3 dataframe
-    return(mass_mz_adduct_3)
+    # keep the tibble class returned by previous versions; without the tibble
+    # package loaded the result behaves as a regular data frame
+    class(res) <- c("tbl_df", "tbl", "data.frame")
+    return(res)
 }

@@ -16,30 +16,19 @@ which their adduct m/z shall be calculated.}
 to the Hill notation system before calculating their mass.}
 }
 \value{
-Numeric \code{matrix} with same number of rows than elements in \code{formula}
-and number of columns being equal to the length of \code{adduct} (adduct names
-are used as column names). Each column thus represents the m/z of \code{formula}
-for each defined \code{adduct}.
+A data frame with one row per element in \code{formula}, a column \code{mass}
+with the monoisotopic mass and one column per adduct (named after the
+adduct) with the m/z of \code{formula} for that adduct.
 }
 \description{
 \code{formula2mz} calculates the m/z values from a list of molecular formulas and
 adduct definitions.
-
-Custom adduct definitions can be passed to the \code{adduct} parameter in form of
-a \code{data.frame}. This \code{data.frame} is expected to have columns \code{"mass_add"}
-and \code{"mass_multi"} defining the \emph{additive} and \emph{multiplicative} part of the
-calculation. See \code{\link[=adducts]{adducts()}} for examples.
 }
 \examples{
 ## Calculate m/z values of adducts of a list of formulas
 formulas <- c("C6H12O6", "C9H11NO3", "C16H13ClN2O")
-ads <- c("[M+H]+", "[M+Na]+", "[2M+H]+", "[M]+")
+ads <- c("M+H", "M+Na", "2M+H")
 formula2mz(formulas, ads)
-formula2mz(formulas, adductNames()) #All available adducts
-
-## Use custom-defined adducts as input
-custom_ads <- data.frame(mass_add = c(1, 2, 3), mass_multi = c(1, 2, 0.5))
-formula2mz(formulas, custom_ads)
 
 ## Use standardize = FALSE to keep formula unaltered
 formula2mz("H12C6O6")

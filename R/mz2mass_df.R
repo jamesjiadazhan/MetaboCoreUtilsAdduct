@@ -12,9 +12,7 @@
 
 mz2mass_df <- function(x, adduct = "M+H") {
     # use the adduct definition in the package
-    data(adduct_definition)
-    adduct_definition <- adduct_definition %>%
-      filter(name %in% adduct)
+    adduct_definition <- .select_adducts(adduct)
     
     # Expand grid to get all combinations of x and adducts
     comb <- expand.grid(x = x, name = adduct_definition$name, stringsAsFactors = FALSE)

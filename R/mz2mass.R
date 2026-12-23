@@ -13,10 +13,7 @@
 mz2mass <- function(x, adduct = "M+H") {
 
     # use the adduct definition in the package
-    data(adduct_definition)
-    adduct_definition = adduct_definition %>% 
-        filter(name %in% adduct)
-
+    adduct_definition <- .select_adducts(adduct)
 
     # calculate the adduct mass in a wide format
     res <- outer(x, adduct_definition$mass_add, "-") / rep(adduct_definition$mass_multi, each = length(x))

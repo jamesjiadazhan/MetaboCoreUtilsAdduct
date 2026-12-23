@@ -1,0 +1,55 @@
+url: https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/
+
+template:
+  bootstrap: 5
+  bootswatch: flatly
+
+navbar:
+  structure:
+    left: [intro, reference, adducts, news]
+    right: [search, github]
+  components:
+    adducts:
+      text: Supported adducts
+      href: articles/adducts.html
+
+articles:
+- title: Guides
+  navbar: ~
+  contents:
+  - MetaboCoreUtilsAdduct
+  - adducts
+
+reference:
+- title: Mass to m/z
+  desc: Calculate the m/z of adducts.
+  contents:
+  - mass2mz
+  - mass2mz_df
+  - formula2mz
+- title: m/z to mass
+  desc: Calculate monoisotopic masses from m/z values.
+  contents:
+  - mz2mass
+  - mz2mass_df
+- title: Adduct annotation
+  desc: Find matching adducts and get their chemical formulas.
+  contents:
+  - adductForm
+  - adductFormula
+- title: Chemical formulas
+  desc: Parse, compare and combine chemical formulas.
+  contents:
+  - calculateMass
+  - standardizeFormula
+  - countElements
+  - pasteElements
+  - addElements
+  - subtractElements
+  - multiplyElements
+  - containsElements
+- title: Data
+  desc: Definitions used by the functions.
+  contents:
+  - adduct_definition
+  - isotope_definition

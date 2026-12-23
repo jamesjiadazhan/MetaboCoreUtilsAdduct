@@ -1,0 +1,91 @@
+---
+title: "Get started with MetaboCoreUtilsAdduct"
+output: rmarkdown::html_document
+---
+
+This guide uses leucine (C6H13NO2, 131.0946) and taurine (C2H7NO3S, 125.0147) to show the main functions.
+
+```{r}
+library(MetaboCoreUtilsAdduct)
+
+masses <- c(131.0946, 125.0147)
+formulas <- c("C6H13NO2", "C2H7NO3S")
+```
+
+Adducts are written without brackets or charge, for example `"M+H"` or `"M-H"`. See [Supported adducts](adducts.html) for all names.
+
+## From mass to m/z
+
+`mass2mz()` combines every mass with every adduct. Columns follow the order of the adduct table, not the order of your request, and unknown adducts are ignored.
+
+```{r}
+mass2mz(masses, c("M+H", "M+Na", "M+2H"))
+```
+
+`mass2mz_df()` uses masses and adducts as pairs, so it fits columns of a data frame. Unknown adducts give `NA`.
+
+```{r}
+mass2mz_df(masses, c("M+Na", "M+H"))
+```
+
+If you have formulas instead of masses, use `formula2mz()`.
+
+```{r}
+formula2mz(formulas, c("M+H", "M-H"))
+```
+
+## From m/z to mass
+
+```{r}
+mz <- c(132.1019, 126.0220)
+mz2mass(mz, c("M+H", "M+Na"))
+mz2mass_df(mz, c("M+H", "M+Na"))
+```
+
+## Find the adduct of a known metabolite
+
+`adductForm()` returns every adduct that explains a mass and m/z within a tolerance in ppm. Pairs without a match are not returned.
+
+```{r}
+metabolites <- data.frame(
+    name = c("Leucine", "Taurine"),
+    mass = masses,
+    mz = c(154.0838, 126.0220)
+)
+res <- adductForm(metabolites$mass, metabolites$mz,
+                  ion_mode = "positive", mass_accuracy = 10)
+merge(metabolites, res[, c("mass", "mz", "adduct", "ppm_error")],
+      by = c("mass", "mz"))
+```
+
+In negative mode, `M-H` and `2M-2H` have the same m/z, so both are reported for the same peak.
+
+```{r}
+as.data.frame(adductForm(131.0946, 130.0873, ion_mode = "negative"))[, c("adduct", "mz_calculation", "ppm_error")]
+```
+
+## Get the formula of an adduct
+
+`NA` means that the ion cannot be formed, such as the loss of CO2 from a molecule with fewer than two oxygens.
+
+```{r}
+adductFormula(formulas, c("M+H", "M+ACN+H", "M-H", "M-2H"))
+adductFormula("CH4O", "M+H-CO2")
+```
+
+## Work with chemical formulas
+
+```{r}
+calculateMass(formulas)
+countElements("C6H12O6")
+addElements("C6H12O6", "Na")
+subtractElements("C6H12O6", "H2O")
+multiplyElements("H2O", 3)
+containsElements("C6H12O6", "H2O")
+```
+
+Heavy isotopes are written in brackets:
+
+```{r}
+calculateMass("[13C3]C3H12O6")
+```

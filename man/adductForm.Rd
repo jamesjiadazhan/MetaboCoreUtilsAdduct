@@ -16,8 +16,12 @@ adductForm(mass, mz, ion_mode = "positive", mass_accuracy = 10)
 \item{mass_accuracy}{A numeric value indicating the mass accuracy in ppm. Default is 10.}
 }
 \value{
-A data frame with the mass, mz, adduct, and ppm error.
+A data frame with one row per match, with the mass, m/z, adduct, adduct
+definition, calculated m/z and ppm error.
 }
 \description{
 This function determines the adduct forms given the provided monoisotopic masses and m/z.
+}
+\examples{
+adductForm(131.0946, 154.0838, ion_mode = "positive", mass_accuracy = 10)
 }

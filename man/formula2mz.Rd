@@ -2,7 +2,7 @@
 % Please edit documentation in R/formula2mz.R
 \name{formula2mz}
 \alias{formula2mz}
-\title{Calculate mass-to-charge ratio from a formula}
+\title{Calculate mass-to-charge ratios from chemical formulas}
 \usage{
 formula2mz(formula, adduct = "M+H", standardize = TRUE)
 }

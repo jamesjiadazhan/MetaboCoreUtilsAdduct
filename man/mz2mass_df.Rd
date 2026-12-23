@@ -2,7 +2,7 @@
 % Please edit documentation in R/mz2mass_df.R
 \name{mz2mass_df}
 \alias{mz2mass_df}
-\title{Calculate monoisotopic mass from a mass-to-charge ratio}
+\title{Calculate monoisotopic masses from mass-to-charge ratios (long format)}
 \usage{
 mz2mass_df(x, adduct = "M+H")
 }
@@ -16,4 +16,7 @@ A data frame with the mz, adduct, and adduct_mass.
 }
 \description{
 \code{mz2mass_df} calculates the monoisotopic mass from a mass-to-charge ratio in the long format.
+}
+\examples{
+mz2mass_df(c(132.1019, 126.0220), c("M+H", "M+Na"))
 }

@@ -1,4 +1,4 @@
-#' @title Calculate mass-to-charge ratio from a formula
+#' @title Calculate mass-to-charge ratios from chemical formulas
 #'
 #' @description
 #'

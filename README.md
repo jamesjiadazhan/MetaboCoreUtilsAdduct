@@ -1,5 +1,7 @@
 # Metabolomics adduct mass (m/z) and monoisotopic mass calculator
 
+**Website with guide, adduct table and help pages: https://jamesjiadazhan.github.io/MetaboCoreUtilsAdduct/**
+
 `MetaboCoreUtilsAdduct` main functions:
 - Calculate adduct m/z using monoisotopic mass and adduct type in a long or wide format.
 - Calculate m/z to monoisotopic mass using m/z and adduct type.

@@ -1,4 +1,4 @@
-#' @title Calculate monoisotopic mass from a mass-to-charge ratio
+#' @title Calculate monoisotopic masses from mass-to-charge ratios (long format)
 #'
 #' @description
 #'
@@ -8,6 +8,8 @@
 #' @param adduct A character string indicating the adduct. Default is "M+H". If multiple adducts are provided, they should be provided as a vector, like c("M+H", "M+Na").
 #'
 #' @return A data frame with the mz, adduct, and adduct_mass.
+#' @examples
+#' mz2mass_df(c(132.1019, 126.0220), c("M+H", "M+Na"))
 #' @export
 
 mz2mass_df <- function(x, adduct = "M+H") {

@@ -2,7 +2,7 @@
 % Please edit documentation in R/mz2mass.R
 \name{mz2mass}
 \alias{mz2mass}
-\title{Calculate monoisotopic mass from a mass-to-charge ratio}
+\title{Calculate monoisotopic masses from mass-to-charge ratios (wide format)}
 \usage{
 mz2mass(x, adduct = "M+H")
 }
@@ -12,8 +12,11 @@ mz2mass(x, adduct = "M+H")
 \item{adduct}{A character string indicating the adduct. Default is "M+H". If multiple adducts are provided, they should be provided as a vector, like c("M+H", "M+Na").}
 }
 \value{
-A data frame with the mz, adduct, and adduct_mass.
+A numeric matrix with one row per m/z and one column per adduct.
 }
 \description{
 \code{mz2mass} calculates the monoisotopic mass from a mass-to-charge ratio in the wide format.
+}
+\examples{
+mz2mass(c(132.1019, 126.0220), c("M+H", "M+Na"))
 }

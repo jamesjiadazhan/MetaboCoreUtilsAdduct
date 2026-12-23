@@ -1,4 +1,4 @@
-#' @title Calculate mass-to-charge ratio from a monoisotopic mass
+#' @title Calculate mass-to-charge ratios from monoisotopic masses (wide format)
 #'
 #' @description
 #'
@@ -7,7 +7,9 @@
 #' @param x A numeric vector of monoisotopic masses.
 #' @param adduct A character string indicating the adduct. Default is "M+H". If multiple adducts are provided, they should be provided as a vector, like c("M+H", "M+Na").
 #'
-#' @return A data frame with the mass, adduct, and mz.
+#' @return A data frame with the column `mass` and one column per adduct with its m/z.
+#' @examples
+#' mass2mz(c(131.0946, 125.0147), c("M+H", "M+Na", "M-H"))
 #' @export
 
 mass2mz <- function(x, adduct = "M+H") {

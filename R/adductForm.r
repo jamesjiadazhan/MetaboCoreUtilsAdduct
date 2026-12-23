@@ -8,7 +8,10 @@
 #' @param ion_mode A character string indicating the ion mode. Default is "positive".
 #' @param mass_accuracy A numeric value indicating the mass accuracy in ppm. Default is 10.
 #'
-#' @return A data frame with the mass, mz, adduct, and ppm error.
+#' @return A data frame with one row per match, with the mass, m/z, adduct, adduct
+#'   definition, calculated m/z and ppm error.
+#' @examples
+#' adductForm(131.0946, 154.0838, ion_mode = "positive", mass_accuracy = 10)
 #' @export
 adductForm = function(mass, mz, ion_mode="positive", mass_accuracy=10){
     adduct_definition <- .adduct_definition()

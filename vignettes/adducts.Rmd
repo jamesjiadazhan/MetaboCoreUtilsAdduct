@@ -1,0 +1,53 @@
+---
+title: "Supported adducts"
+output: rmarkdown::html_document
+---
+
+```{r, include = FALSE}
+library(MetaboCoreUtilsAdduct)
+data(adduct_definition)
+adducts <- as.data.frame(adduct_definition)
+show_adducts <- function(positive) {
+    x <- adducts[adducts$positive == positive, ]
+    x <- x[order(abs(x$charge), x$mass_multi, x$mass_add), ]
+    clean <- function(f) ifelse(f == "C0", "", f)
+    knitr::kable(
+        data.frame(x$name, x$charge, round(x$mass_multi, 4),
+                   sprintf("%.6f", x$mass_add),
+                   clean(x$formula_add), clean(x$formula_sub)),
+        col.names = c("Adduct", "Charge", "Mass multiplier", "Mass added",
+                      "Formula added", "Formula removed"),
+        align = "lrrrll", row.names = FALSE)
+}
+```
+
+Use the names in the first column as the `adduct` argument. The m/z of an adduct is
+
+*m/z = mass × mass multiplier + mass added*
+
+Abbreviations: ACN = acetonitrile, FA = formic acid, Hac = acetic acid, IsoProp = isopropanol, DMSO = dimethyl sulfoxide, TFA = trifluoroacetic acid.
+
+Use your browser's find function (Ctrl+F or Cmd+F) to look up an adduct.
+
+## Positive mode
+
+`r sum(adducts$positive)` adducts.
+
+```{r, echo = FALSE}
+show_adducts(TRUE)
+```
+
+## Negative mode
+
+`r sum(!adducts$positive)` adducts.
+
+```{r, echo = FALSE}
+show_adducts(FALSE)
+```
+
+## Use the table in R
+
+```{r}
+data(adduct_definition)
+head(as.data.frame(adduct_definition))
+```

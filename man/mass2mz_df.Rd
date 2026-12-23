@@ -2,18 +2,22 @@
 % Please edit documentation in R/mass2mz_df.R
 \name{mass2mz_df}
 \alias{mass2mz_df}
-\title{Calculate mass-to-charge ratio from a formula}
+\title{Calculate mass-to-charge ratios for pairs of mass and adduct}
 \usage{
 mass2mz_df(mass, adduct = "M+H")
 }
 \arguments{
 \item{mass}{A numeric vector of monoisotopic masses.}
 
-\item{adduct}{A character string indicating the adduct. Default is "M+H".}
+\item{adduct}{A character vector with the adduct of each mass. Default is "M+H". Unknown adducts give \code{NA}.}
 }
 \value{
 A data frame with the mass, adduct, and mz.
 }
 \description{
-\code{mass2mz_df} calculates the mass-to-charge ratio from a formula.
+\code{mass2mz_df} calculates the mass-to-charge ratio for each pair of
+monoisotopic mass and adduct and returns the result in the long format.
+}
+\examples{
+mass2mz_df(c(131.0946, 125.0147), c("M+Na", "M+H"))
 }

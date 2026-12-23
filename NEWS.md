@@ -1,3 +1,7 @@
+# MetaboCoreUtilsAdduct 1.13.3
+
+- `citation("MetaboCoreUtilsAdduct")` lists the MSMICA and MetaboCoreUtils papers.
+
 # MetaboCoreUtilsAdduct 1.13.2
 
 - New package website with a guide, a table of all adducts and help pages.

@@ -1,8 +1,40 @@
-citHeader("To cite the MetaboCoreUtils package in publications use:")
+citHeader("To cite MetaboCoreUtilsAdduct in publications, please cite both papers:")
 
-citEntry(entry = "article",
+bibentry(bibtype = "Article",
+         header = "MSMICA:",
+         title  = "MSMICA: computational metabolite identification in untargeted metabolomics by integrating MS, retention time, and biological evidence",
+         author = c(
+           person("Jiada", "Zhan"),
+           person("Jaclyn", "Weinberg"),
+           person("William J.", "Crandall"),
+           person("Zhaohui", "Qin"),
+           person("Zachery R.", "Jarrell"),
+           person("Joshua D.", "Preston"),
+           person("Mary", "Nellis"),
+           person("Sami", "Teeny"),
+           person("Donghai", "Liang"),
+           person("Greg S.", "Martin"),
+           person("Nathan L.", "Price"),
+           person("Rafael", "de Cabo"),
+           person("Viraj", "Master"),
+           person("Barbara A.", "Cohn"),
+           person("Young-Mi", "Go"),
+           person("Dean P.", "Jones")
+         ),
+         journal = "bioRxiv",
+         year = "2026",
+         note = "Preprint",
+         doi = "10.64898/2026.08.15.744986",
+         url = "https://www.biorxiv.org/content/10.64898/2026.08.15.744986v1",
+         textVersion = paste("Zhan J, Weinberg J, Crandall WJ, Qin Z, Jarrell ZR, Preston JD, Nellis M, Teeny S, Liang D, Martin GS, Price NL, de Cabo R, Master V, Cohn BA, Go YM and Jones DP.",
+                             "MSMICA: computational metabolite identification in untargeted metabolomics by integrating MS, retention time, and biological evidence.",
+                             "bioRxiv 2026 (preprint). https://doi.org/10.64898/2026.08.15.744986")
+         )
+
+bibentry(bibtype = "Article",
+         header = "MetaboCoreUtils, from which the chemical formula functions are adapted:",
          title  = "A Modular and Expandable Ecosystem for Metabolomics Data Annotation in R",
-         author = personList(
+         author = c(
            person(given = "Johannes", family = "Rainer"),
            person(given = "Andrea", family = "Vicini"),
            person(given = "Liesa", family = "Salzer"),
@@ -20,8 +52,9 @@ citEntry(entry = "article",
          doi = "10.3390/metabo12020173",
          url = "https://www.mdpi.com/2218-1989/12/2/173",
          volume = "12",
+         number = "2",
          pages = "173",
-         textVersion = paste("Rainer J, Vicini A, Salzer L, Stanstrup J, Badia JM, Neumann S, Stravs MA, Verri Hernandes V, Gatto L, Gibb S and Wittin M.",
-                             "A Modular and Expandable Ecosystem for Metabolomics Data Annotation in R",
+         textVersion = paste("Rainer J, Vicini A, Salzer L, Stanstrup J, Badia JM, Neumann S, Stravs MA, Verri Hernandes V, Gatto L, Gibb S and Witting M.",
+                             "A Modular and Expandable Ecosystem for Metabolomics Data Annotation in R.",
                              "Metabolites 2022, 12, 173. https://doi.org/10.3390/metabo12020173")
          )

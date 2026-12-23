@@ -274,6 +274,15 @@ head(as.data.frame(adduct_definition))
 6         M+H-CO          1  -26.98764           H          CO      1     TRUE
 ```
 
+## Citation
+
+If you use MetaboCoreUtilsAdduct, please cite both papers:
+
+1. Zhan J, Weinberg J, Crandall WJ, et al. MSMICA: computational metabolite identification in untargeted metabolomics by integrating MS, retention time, and biological evidence. *bioRxiv* 2026 (preprint). https://doi.org/10.64898/2026.08.15.744986
+2. Rainer J, Vicini A, Salzer L, et al. A Modular and Expandable Ecosystem for Metabolomics Data Annotation in R. *Metabolites* 2022, 12, 173. https://doi.org/10.3390/metabo12020173
+
+Run `citation("MetaboCoreUtilsAdduct")` in R for the full references and BibTeX entries.
+
 ## Previous version
 
 Version 1.12.0, from before the package became self-contained, is kept in the [`archive/v1.12.0`](https://github.com/jamesjiadazhan/MetaboCoreUtilsAdduct/tree/archive/v1.12.0) branch. It needs `dplyr` and `tidyr` to be installed and loaded, and its `Imports` (`MsCoreUtils`, `BiocParallel`) to be installed:

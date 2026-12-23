@@ -209,7 +209,7 @@ C2H7NO3S "[C2H8NO3S]+" "[C4H11N2O3S]+" "[C2H5NO3S]2-" "[C2H6NO3S]-"
 ```
 
 ### adductForm(): find the adducts that explain a monoisotopic mass and m/z
-This is useful when a result table reports only the m/z of a metabolite and not its adduct. `ion_mode` is `"positive"` or `"negative"`, and `mass_accuracy` is the tolerance in ppm. Pairs without a matching adduct are not returned.
+This is useful when a result table reports only the m/z of a metabolite and not its adduct. `ion_mode` is `"positive"` or `"negative"`, and `mass_accuracy` is the tolerance in ppm. Pairs without a matching adduct are not returned. `M-H` and `2M-2H` have the same m/z, so both are reported for the same peak.
 
 ```r
 metabolites <- data.frame(

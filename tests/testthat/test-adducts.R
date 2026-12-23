@@ -35,7 +35,7 @@ test_that("adductForm finds, sorts and deduplicates matches", {
     expect_identical(res$mass, rev(masses))
     expect_identical(res$adduct, c("M+H", "M+Na"))
     neg <- adductForm(100, 98.992724, ion_mode = "negative")
-    expect_identical(neg$adduct, "M-H")
+    expect_setequal(neg$adduct, c("M-H", "2M-2H"))
 })
 
 test_that("the package is self-contained", {
@@ -67,13 +67,21 @@ test_that("the ion formula of every adduct agrees with its m/z", {
     env <- new.env()
     utils::data("adduct_definition", package = "MetaboCoreUtilsAdduct",
                 envir = env)
-    ## the m/z definitions of 2M-2H and 2M-3H are not divided by the charge
     def <- as.data.frame(env$adduct_definition)
-    def <- def[!def$name %in% c("2M-2H", "2M-3H"), ]
     f <- "C20H40N4O20S2P2"
     ion <- adductFormula(f, def$name)[1, def$name]
     ion_mass <- calculateMass(gsub("^\\[|\\][0-9]*[+-]$", "", ion))
     mz <- (ion_mass - def$charge * 0.00054858) / abs(def$charge)
     expect_lt(max(abs(unname(mz) - unlist(mass2mz(calculateMass(f), def$name))[def$name])),
               0.001)
+})
+
+test_that("m/z of multiply charged dimers is divided by the charge", {
+    m <- 180.0634
+    res <- mass2mz(m, c("2M-2H", "2M-3H"))
+    expect_equal(res[["2M-2H"]], (2 * m - 2 * 1.007276) / 2)
+    expect_equal(res[["2M-3H"]], (2 * m - 3 * 1.007276) / 3)
+    expect_equal(mz2mass(res[["2M-3H"]], "2M-3H")[[1]], m)
+    expect_setequal(adductForm(m, m - 1.007276, "negative")$adduct,
+                    c("M-H", "2M-2H"))
 })
